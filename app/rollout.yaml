@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: nginx
+spec:
+  replicas: 3
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: html
+          configMap:
+            name: nginx-html
+  strategy:
+    blueGreen:
+      activeService: nginx-active        # production traffic
+      previewService: nginx-preview      # test green here before the switch
+      autoPromotionEnabled: false        # wait for manual promote
+      scaleDownDelaySeconds: 60          # keep blue briefly for quick rollback
+      prePromotionAnalysis:              # gate: preview must answer HTTP 200
+        templates:
+          - templateName: preview-check

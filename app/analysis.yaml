@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: preview-check
+spec:
+  metrics:
+    - name: preview-http-200
+      count: 3
+      interval: 5s
+      failureLimit: 0
+      provider:
+        job:
+          spec:
+            backoffLimit: 0
+            template:
+              spec:
+                restartPolicy: Never
+                containers:
+                  - name: curl
+                    image: curlimages/curl
+                    command: ["sh", "-c"]
+                    # -f => non-zero exit on 4xx/5xx => analysis fails => no promotion
+                    args:
+                      - curl -fsS -o /dev/null http://nginx-preview.demo-bluegreen.svc/

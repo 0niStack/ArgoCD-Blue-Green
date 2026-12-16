@@ -1,0 +1,3 @@
+configs:
+  params:
+    server.insecure: true   # UI over plain HTTP via port-forward (demo only)
