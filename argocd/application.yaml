@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: REPO_URL_PLACEHOLDER
+    repoURL: https://github.com/0niStack/ArgoCD-Blue-Green.git
     targetRevision: main
     path: app
   destination:
